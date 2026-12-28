@@ -1,0 +1,10 @@
+namespace popup
+
+@export("deliver")
+pub fn deliver(handle: u64, message: [u8]) -> i32 {
+    let delivery = std.json.decode_bytes<Delivery>(message) ?? { return 0 }
+    let .Some(state) = std.hot.try_box_take<State>(handle) else { return 0 }
+    defer { std.hot.box_put<State>(handle, move state) }
+    receive(mut state, decode_response(delivery))
+    1
+}

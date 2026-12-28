@@ -1,0 +1,11 @@
+namespace popup
+
+@export("render")
+pub fn render(state: i32) needs { Host } {
+    view(state)
+}
+
+@export("dispatch")
+pub fn dispatch(state: i32, action: i32) -> i32 {
+    update(state, action)
+}

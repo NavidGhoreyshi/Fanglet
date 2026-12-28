@@ -1,0 +1,14 @@
+namespace site
+
+pub fn destination(path: str) -> str {
+    let parts = std.text.split(path, "/")
+    if parts.len() != 3 || parts[0] != "" || parts[1] != "item" { return "" }
+    let id = parts[2]
+    if id.is_empty() || id.len() > 20 { return "" }
+    for i in 0..id.len() {
+        if !std.text.is_ascii_digit(id.byte(i)) { return "" }
+    }
+    let output = "https://tools.example/open?id="
+    std.url.encode_component(mut output, id)
+    output
+}

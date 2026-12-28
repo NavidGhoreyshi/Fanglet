@@ -1,0 +1,24 @@
+namespace popup
+
+// Each popup owns one Wasm instance. The box and its State live as long as that instance.
+@export("open_model")
+pub fn open_model(data: [u8]) -> u64 {
+    std.hot.box_new<State>(initial(std.text.from_utf8_lossy(data)))
+}
+
+@export("render")
+pub fn render(handle: u64) -> i32 needs { Host } {
+    let .Some(state) = std.hot.try_box_take<State>(handle) else { return 0 }
+    defer { std.hot.box_put<State>(handle, move state) }
+    view(state)
+    1
+}
+
+@export("dispatch")
+pub fn dispatch(handle: u64, message: [u8]) -> i32 {
+    let event = std.json.decode_bytes<Event>(message) ?? { return 0 }
+    let .Some(state) = std.hot.try_box_take<State>(handle) else { return 0 }
+    defer { std.hot.box_put<State>(handle, move state) }
+    update(mut state, event)
+    1
+}

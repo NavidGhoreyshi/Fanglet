@@ -1,0 +1,10 @@
+{
+  "name": "fanglet",
+  "private": true,
+  "scripts": {
+    "test": "make test"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

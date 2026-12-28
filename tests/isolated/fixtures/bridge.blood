@@ -1,0 +1,47 @@
+namespace popup
+
+@derive(std.Json)
+pub struct State {
+    summary: str,
+}
+
+@derive(std.Json)
+pub struct Request {
+    label: str,
+}
+
+@derive(std.Json)
+pub struct Reply {
+    message: str,
+}
+
+pub fn initial(_data: str) -> State {
+    State { summary: "Choose a check." }
+}
+
+pub fn view(state: State) needs { Host } {
+    heading("Offline Bridge")
+    text(state.summary)
+    page_button(1, "Read page", Request { label: "Page" })
+    worker_button(2, "Check worker", Request { label: "Worker" })
+    button(3, "Clear")
+}
+
+pub fn update(mut state: State, event: Event) {
+    if event is .Click { action: 3 } { state = initial("") }
+}
+
+pub fn handle(request: Request, page: Option<Page>) -> Reply {
+    let message = match page {
+        .Some(info) => "${request.label}: ${info.title} · ${info.language} · Headings: ${info.headings}",
+        .None => "${request.label} ready",
+    }
+    Reply { message: move message }
+}
+
+pub fn receive(mut state: State, response: Response) {
+    match response {
+        .Success { reply, .. } => state.summary = reply.message.clone(),
+        .Failure { reason, .. } => state.summary = reason.clone(),
+    }
+}

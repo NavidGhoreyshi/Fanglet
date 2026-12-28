@@ -1,0 +1,16 @@
+/* Isolated synthetic stylesheet variant. */
+body { box-sizing: border-box; width: 320px; margin: 0; padding: 16px; --isolated-marker: 1; font: 16px system-ui, sans-serif; color: #192939; overflow-wrap: anywhere }
+h1 { margin: 0; font-size: 1.35em }
+button { max-width: 100%; margin: 4px 8px 4px 0; padding: 10px 14px; border: none; border-radius: 6px; background: #174966; color: white; font: inherit; cursor: pointer }
+input, label { font: inherit }
+input[type=search] { box-sizing: border-box; width: 100%; margin: 14px 0 8px; padding: 8px; border: 1px solid #6c7e8b; border-radius: 6px }
+label { display: block; padding: 6px 0 }
+:focus-visible { outline: 3px solid #b73710; outline-offset: 2px }
+footer { color: #45596a; font-size: 14px }
+nav button[aria-pressed=true] { background: #94320e }
+article { display: flex; align-items: center; gap: 8px; padding: 8px 0 }
+article a { flex: 1; min-width: 0 }
+article small { display: block }
+article button svg { stroke: currentColor; fill: none }
+article button[aria-pressed=true] svg { fill: currentColor }
+[hidden] { display: none }

@@ -1,0 +1,46 @@
+namespace popup
+
+@derive(std.Json)
+pub struct Page {
+    title: str,
+    language: str,
+    headings: i32,
+}
+
+pub enum Response {
+    Success { action: i32, reply: Reply },
+    Failure { action: i32, reason: str },
+}
+
+pub fn worker_button(action: i32, label: str, request: Request) needs { Host } {
+    Host.emit(14, action, std.json.encode<Vec<str>>([label.clone(), std.json.encode(request)]))
+}
+
+pub fn page_button(action: i32, label: str, request: Request) needs { Host } {
+    Host.emit(15, action, std.json.encode<Vec<str>>([label.clone(), std.json.encode(request)]))
+}
+
+@export("respond")
+pub fn respond(raw: [u8], snapshot: [u8]) -> i32 needs { Host } {
+    let request = std.json.decode_bytes<Request>(raw) ?? { return 0 }
+    let page = std.json.decode_bytes<Option<Page>>(snapshot) ?? { return 0 }
+    Host.emit(-1, 0, std.json.encode(handle(request, page)))
+    1
+}
+
+// Decode the application payload separately so a malformed reply is a normal failure.
+@derive(std.Json)
+priv struct Delivery {
+    action: i32,
+    reply: str,
+    reason: str,
+}
+
+priv fn decode_response(message: Delivery) -> Response {
+    let action = message.action
+    if message.reason != "" { return .Failure { action, reason: message.reason.clone() } }
+    let reply = std.json.decode<Reply>(message.reply) ?? {
+        return .Failure { action, reason: "Worker unavailable" }
+    }
+    .Success { action, reply: move reply }
+}

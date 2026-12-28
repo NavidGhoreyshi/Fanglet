@@ -1,0 +1,23 @@
+namespace popup
+
+@derive(std.Json)
+pub struct State { draft: str }
+
+pub fn initial(_data: str) -> State {
+    State { draft: "" }
+}
+
+pub fn view(state: State) needs { Host } {
+    heading("Note")
+    search(1, "Draft", state.draft)
+    button(2, "Clear")
+    text("Preview: ${state.draft}")
+}
+
+pub fn update(mut state: State, event: Event) {
+    match event {
+        .Input { action: 1, value } => state.draft = value.clone(),
+        .Click { action: 2 } => state.draft = "",
+        _ => (),
+    }
+}

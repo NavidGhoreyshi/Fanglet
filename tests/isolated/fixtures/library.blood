@@ -1,0 +1,80 @@
+namespace popup
+
+@derive(std.Json)
+pub struct State {
+    rows: Vec<str>,
+    query: str,
+    short_only: bool,
+    saved: bool,
+}
+
+pub fn initial(data: str) -> State {
+    State {
+        rows: std.json.decode<Vec<str>>(data) ?? [],
+        query: "",
+        short_only: false,
+        saved: false,
+    }
+}
+
+pub fn update(mut state: State, event: Event) {
+    match event {
+        .Input { action: 1, value } => state.query = value.clone(),
+        .Check { action: 2, checked } => state.short_only = checked,
+        .Click { action: 3 } => state.short_only = false,
+        .Click { action: 4 } => state.short_only = true,
+        .Click { action: 5 } => {
+            state.query = ""
+            state.short_only = false
+            state.saved = false
+        },
+        .Click { action: 6 } => state.saved = !state.saved,
+        _ => (),
+    }
+}
+
+pub fn view(state: State) needs { Host } {
+    heading("Offline Library")
+    list_label("Titles")
+    search(1, "Filter titles", state.query)
+    checkbox(2, "Short titles only", state.short_only)
+    filter_button(3, "all", "All titles", !state.short_only)
+    filter_button(4, "short", "Short titles", state.short_only)
+    button(5, "Reset")
+    footer_note("Local fixture data")
+    let query = std.text.lower(std.text.trim(state.query))
+    let count: i32 = 0
+    for row in state.rows {
+        if state.short_only && row.len() > 8 { continue }
+        if std.text.contains(std.text.lower(row), query) {
+            text(row)
+            count += 1
+        }
+    }
+    if count == 0 {
+        empty_message("No titles match", true)
+    } else {
+        empty_message("No titles match", false)
+    }
+    link_row(6, LinkRow {
+        title: "Offline catalogue",
+        subtitle: "Local fixture item",
+        url: "https://books.example/catalog",
+        badge: "L",
+        badge_label: "Local fixture",
+        action_label: "Pin catalogue",
+        selected: state.saved,
+    })
+    if state.query == "bad-link" {
+        link_row(7, LinkRow {
+            title: "Unsafe link",
+            subtitle: "",
+            url: "http://books.example/unsafe",
+            badge: "",
+            badge_label: "",
+            action_label: "Unsafe",
+            selected: false,
+        })
+    }
+    status("Showing $count of ${state.rows.len()}")
+}

@@ -1,0 +1,14 @@
+namespace popup
+
+pub fn view(state: i32) needs { Host } {
+    heading("Offline Counter")
+    text("Count: $state")
+    button(1, "Add one")
+    button(2, "Reset")
+}
+
+pub fn update(state: i32, action: i32) -> i32 {
+    if action == 2 { return 0 }
+    if action == 1 && state < 2147483647 { return state + 1 }
+    state
+}

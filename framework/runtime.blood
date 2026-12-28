@@ -1,0 +1,18 @@
+namespace popup
+
+pub extern service Host {
+    fn emit(kind: i32, action: i32, label: [u8]) = "emit";
+}
+
+pub fn heading(label: str) needs { Host } {
+    Host.emit(0, 0, label)
+}
+
+pub fn text(label: str) needs { Host } {
+    Host.emit(1, 0, label)
+}
+
+pub fn button(action: i32, label: str) needs { Host } {
+    Host.emit(2, action, label)
+}
+

@@ -1,0 +1,5 @@
+Package {
+ name: "popup"
+ toolchain: "0.0.24"
+ ffi: Ffi { symbols: [@symbols@], common: Link { ld_flags: ["--allow-undefined"] } }
+}

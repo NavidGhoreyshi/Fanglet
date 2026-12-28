@@ -1,0 +1,10 @@
+namespace site
+
+pub extern service Host {
+    fn emit(value: [u8]) = "emit";
+}
+
+@export("resolve")
+pub fn resolve(path: [u8]) needs { Host } {
+    Host.emit(destination(std.text.from_utf8_lossy(path)))
+}

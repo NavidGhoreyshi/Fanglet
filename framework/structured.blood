@@ -1,0 +1,51 @@
+namespace popup
+
+@derive(std.Json)
+pub enum Event {
+    Click { action: i32 },
+    Input { action: i32, value: str },
+    Check { action: i32, checked: bool },
+}
+
+pub fn search(action: i32, label: str, value: str) needs { Host } {
+    Host.emit(3, action, std.json.encode<Vec<str>>([label.clone(), value.clone()]))
+}
+
+pub fn checkbox(action: i32, label: str, checked: bool) needs { Host } {
+    Host.emit(if checked { 5 } else { 4 }, action, label)
+}
+
+pub fn status(label: str) needs { Host } {
+    Host.emit(6, 0, label)
+}
+
+pub fn filter_button(action: i32, id: str, label: str, pressed: bool) needs { Host } {
+    Host.emit(if pressed { 8 } else { 7 }, action, std.json.encode<Vec<str>>([id.clone(), label.clone()]))
+}
+
+pub fn list_label(label: str) needs { Host } {
+    Host.emit(9, 0, label)
+}
+
+@derive(std.Json)
+pub struct LinkRow {
+    title: str,
+    subtitle: str,
+    url: str,
+    badge: str,
+    badge_label: str,
+    action_label: str,
+    selected: bool,
+}
+
+pub fn link_row(action: i32, row: LinkRow) needs { Host } {
+    Host.emit(10, action, std.json.encode(row))
+}
+
+pub fn empty_message(label: str, visible: bool) needs { Host } {
+    Host.emit(if visible { 11 } else { 12 }, 0, label)
+}
+
+pub fn footer_note(label: str) needs { Host } {
+    Host.emit(13, 0, label)
+}
